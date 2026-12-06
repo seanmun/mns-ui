@@ -1,0 +1,453 @@
+/* NEON — the web's design (official Dec 5 2026). Every rule is scoped to
+   .mns-neon, which each app root carries unless the phone asks for more
+   contrast. See neon.ts; the rules are in the UX constitution. */
+
+.mns-neon {
+  --neon-green: #00ff87;
+  --neon-amber: #ffb000;
+  --neon-cyan: #00e5ff;
+  --neon-pink: #ff4fd8;
+  --neon-red: #ff453a;
+  --neon-board: #121318;
+  --neon-edge: #24262e;
+  --neon-core: #c8ffe3;
+  --neon-bulb: #ffb35c;
+  --neon-bulb-core: #ffe6c2;
+}
+.mns-neon [data-gas='green'] { --gas: var(--neon-green); }
+.mns-neon [data-gas='amber'] { --gas: var(--neon-amber); }
+.mns-neon [data-gas='cyan'] { --gas: var(--neon-cyan); }
+.mns-neon [data-gas='pink'] { --gas: var(--neon-pink); }
+.mns-neon [data-gas='red'] { --gas: var(--neon-red); }
+
+/* ── The board: a sign is an object, dark in both themes. Its text
+      takes the dark palette so it reads on the board in Chalk light too. */
+.mns-neon .neon-board {
+  --color-foreground: #e9ebef;
+  --color-card-foreground: #e9ebef;
+  --color-muted-foreground: #9a9ea8;
+  --color-border: #2a2c35;
+  --color-muted: #1c1d24;
+  --color-accent: #00ff87;
+  --color-key: #ffb000;
+  --color-pick-win: #00ff87;
+  --color-pick-loss: #ff453a;
+  --color-pick-pending: #00e5ff;
+  color: var(--color-foreground);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.035), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
+    var(--neon-board);
+  border-color: var(--neon-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+/* ── A tube: clear glass casting a shadow; the lit copy on top flickers on. */
+.mns-neon .neon-tube {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  font-family: 'Tilt Neon', var(--font-sans);
+  font-weight: 400;
+  line-height: 1.05;
+  color: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0 22%, rgba(190, 200, 205, 0.16) 40%, rgba(120, 130, 138, 0.22) 75%, rgba(255, 255, 255, 0.12) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 0.6px color-mix(in srgb, var(--gas, #00ff87) 18%, rgba(255, 255, 255, 0.28));
+  filter: drop-shadow(2px 4px 2px rgba(0, 0, 0, 0.75));
+}
+.mns-neon .neon-tube::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  -webkit-text-stroke: 0;
+  color: color-mix(in srgb, var(--gas, #00ff87) 35%, #fff);
+  text-shadow:
+    0 0 1px #fff,
+    0 0 4px var(--gas, #00ff87),
+    0 0 10px var(--gas, #00ff87),
+    0 0 22px var(--gas, #00ff87),
+    0 0 44px color-mix(in srgb, var(--gas, #00ff87) 70%, transparent);
+  animation: neon-ignite 1.6s linear var(--neon-d, 0ms) both;
+}
+
+/* Stutters at partial strength, a dark gap, then it catches and warms up. */
+@keyframes neon-ignite {
+  0%, 8% { opacity: 0; }
+  8.5%, 11% { opacity: 0.8; }
+  11.5%, 19% { opacity: 0; }
+  19.5%, 21% { opacity: 0.5; }
+  21.5%, 34% { opacity: 0; }
+  34.5%, 37% { opacity: 0.9; }
+  37.5%, 50% { opacity: 0; }
+  50.5% { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+/* A tab catches fast: a tap must still feel instant. */
+@keyframes neon-tab {
+  0% { opacity: 0.4; }
+  15% { opacity: 1; }
+  28% { opacity: 0.45; }
+  42%, 100% { opacity: 1; }
+}
+@keyframes neon-backlight {
+  0%, 30% { filter: brightness(0.18) saturate(0.3); }
+  32%, 36% { filter: brightness(0.8); }
+  38%, 52% { filter: brightness(0.25) saturate(0.4); }
+  54% { filter: brightness(0.7); }
+  100% { filter: none; }
+}
+
+/* ── Bottom tabs: a dark sign strip. The tab you're on is lit; the rest
+      stay clear glass that still reads. Ask Bump is a round lit tube. */
+.mns-neon .mns-tabbar {
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px), var(--neon-board);
+  border-top: 1px solid var(--neon-edge);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+}
+.mns-neon .mns-tab {
+  position: relative;
+  color: #a9aeb6;
+  border-top-color: transparent;
+}
+.mns-neon .mns-tab__icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: rgba(228, 234, 238, 0.66);
+  filter: drop-shadow(1.5px 3px 1.5px rgba(0, 0, 0, 0.85));
+}
+.mns-neon .mns-tab--active {
+  color: var(--neon-core);
+  border-top-color: transparent;
+  text-shadow: 0 0 2px var(--neon-green), 0 0 8px var(--neon-green), 0 0 16px color-mix(in srgb, var(--neon-green) 60%, transparent);
+  animation: neon-tab 0.45s linear both;
+}
+.mns-neon .mns-tab--active .mns-tab__icon svg {
+  color: var(--neon-core);
+  filter: drop-shadow(0 0 1.5px var(--neon-green)) drop-shadow(0 0 4px var(--neon-green)) drop-shadow(0 0 10px var(--neon-green));
+}
+.mns-neon .mns-tab--active::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 32%;
+  right: 32%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--neon-core);
+  box-shadow: 0 0 4px var(--neon-green), 0 0 10px var(--neon-green);
+}
+.mns-neon .mns-tab-ask {
+  background: radial-gradient(#17181e, #0d0e12);
+  color: var(--neon-core);
+  border: 3px solid var(--neon-core);
+  box-shadow: 0 0 6px var(--neon-green), 0 0 16px var(--neon-green), inset 0 0 8px var(--neon-green), 0 6px 14px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 0 6px var(--neon-green);
+}
+.mns-neon .mns-tab-ask svg { filter: drop-shadow(0 0 3px var(--neon-green)); }
+.mns-neon .mns-tabbar--four .mns-tab-ask { width: 4.75rem; height: 4.75rem; margin-top: -1.6rem; font-size: 0.58rem; padding: 0 0.45rem; }
+
+/* ── Matchup score boxes: the logo becomes a backlit disc in a ring. */
+.mns-neon .neon-board:has(.neon-logo) { padding-top: 92px; }
+.mns-neon .neon-logo {
+  inset: auto;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  z-index: 0;
+  border: 3px solid color-mix(in srgb, var(--gas, #00ff87) 35%, #fff);
+  box-shadow: 0 0 6px var(--gas, #00ff87), 0 0 16px var(--gas, #00ff87), 0 0 30px color-mix(in srgb, var(--gas, #00ff87) 55%, transparent);
+  animation: neon-backlight 1.6s linear both;
+}
+.mns-neon .neon-logo-fade { display: none; }
+
+/* ── The cap bar: one long tube; each band glows its own gas. */
+.mns-neon .neon-bar {
+  overflow: visible;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0 18%, rgba(170, 180, 186, 0.1) 45%, rgba(110, 118, 126, 0.18) 80%, rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 2px 5px 4px rgba(0, 0, 0, 0.6);
+}
+.mns-neon .neon-seg {
+  box-shadow: 0 0 4px currentColor, 0 0 12px currentColor;
+  animation: neon-ignite 1.6s linear 200ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mns-neon .neon-tube::after,
+  .mns-neon .mns-tab--active,
+  .mns-neon .neon-logo,
+  .mns-neon .neon-seg,
+  .mns-neon .neon-tube.neon-off::after,
+  .mns-neon .neon-trail .neon-logo { animation: none; }
+}
+
+/* No logo: the team's initials, lit in the ring's gas. */
+.mns-neon .neon-initials > span {
+  background: radial-gradient(#17181e, #0d0e12);
+  color: color-mix(in srgb, var(--gas, #00ff87) 35%, #fff);
+  font-family: 'Tilt Neon', var(--font-sans);
+  font-weight: 400;
+  text-shadow: 0 0 2px var(--gas, #00ff87), 0 0 8px var(--gas, #00ff87), 0 0 18px var(--gas, #00ff87);
+}
+
+/* A long name may wrap; the lit copy wraps the same way over it. */
+.mns-neon .neon-tube.neon-wrap { white-space: normal; }
+
+/* ── Every green box is a lit tube: the accent border glows, with a soft
+      spill inside and out. Matched by exact class token, so hover:/focus:
+      variants stay as they are. Left-edge bars light as a single tube. */
+.mns-neon [class~='border-[var(--color-accent)]'],
+.mns-neon [class~='border-[var(--color-accent)]/40'],
+.mns-neon [class~='border-[var(--color-green-primary)]'],
+.mns-neon [style*='border-color: var(--color-green-primary)']:not([class~='animate-spin']),
+.mns-neon .mns-row--mine {
+  border-color: color-mix(in srgb, var(--neon-green) 45%, #fff);
+  box-shadow:
+    0 0 3px var(--neon-green),
+    0 0 10px color-mix(in srgb, var(--neon-green) 70%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--neon-green) 45%, transparent);
+  animation: neon-box 1.6s linear both;
+}
+.mns-neon [class~='border-l-4'][class~='border-[var(--color-accent)]'],
+.mns-neon .mns-card--hero,
+.mns-neon .mns-banner {
+  border-left-color: color-mix(in srgb, var(--neon-green) 45%, #fff);
+  box-shadow: -2px 0 6px -1px var(--neon-green), -4px 0 14px -4px var(--neon-green);
+  animation: neon-box 1.6s linear both;
+}
+@keyframes neon-box {
+  0%, 10% { box-shadow: none; }
+  11%, 15% { box-shadow: 0 0 3px var(--neon-green); }
+  16%, 34% { box-shadow: none; }
+  35%, 40% { box-shadow: 0 0 3px var(--neon-green), 0 0 10px color-mix(in srgb, var(--neon-green) 70%, transparent); }
+  41%, 52% { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mns-neon [class~='border-[var(--color-accent)]'],
+  .mns-neon [class~='border-[var(--color-accent)]/40'],
+  .mns-neon [class~='border-[var(--color-green-primary)]'],
+  .mns-neon [style*='border-color: var(--color-green-primary)']:not([class~='animate-spin']),
+  .mns-neon .mns-row--mine,
+  .mns-neon .mns-card--hero,
+  .mns-neon .mns-banner { animation: none; }
+}
+
+/* Standings' mini cap bars: a thin tube, fill rounded so it reads as gas. */
+.mns-neon .neon-mini > .neon-seg { border-radius: 999px; }
+
+/* Matchup, option E: the trailing team's sign is switched off. The glass
+   still reads; the leader's is the only one lit (a tie lights both). */
+.mns-neon .neon-tube.neon-off::after { animation: neon-flameout 2.4s linear var(--neon-d, 0ms) both; }
+.mns-neon .neon-trail { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); animation: none; }
+.mns-neon .neon-trail .neon-logo { animation: neon-ring-out 2.4s linear both; filter: brightness(0.75) saturate(0.6); box-shadow: 0 0 8px color-mix(in srgb, var(--neon-bulb) 60%, transparent); border-color: var(--neon-bulb-core); }
+/* It tries to catch like the leader's, sputters, and dies. */
+@keyframes neon-flameout {
+  0%, 6% { opacity: 0; }
+  6.5%, 10% { opacity: 0.8; }
+  10.5%, 16% { opacity: 0; }
+  16.5%, 30% { opacity: 1; }
+  31%, 34% { opacity: 0.35; }
+  35%, 40% { opacity: 0.9; }
+  41%, 47% { opacity: 0.15; }
+  48%, 50% { opacity: 0.6; }
+  51%, 58% { opacity: 0; }
+  /* Dark, then a plain bulb warms up behind the glass: no flicker. */
+  59% { opacity: 0; color: var(--neon-bulb-core); text-shadow: 0 0 2px var(--neon-bulb), 0 0 8px var(--neon-bulb), 0 0 18px color-mix(in srgb, var(--neon-bulb) 55%, transparent); }
+  100% { opacity: 0.85; color: var(--neon-bulb-core); text-shadow: 0 0 2px var(--neon-bulb), 0 0 8px var(--neon-bulb), 0 0 18px color-mix(in srgb, var(--neon-bulb) 55%, transparent); }
+}
+@keyframes neon-ring-out {
+  0%, 6% { filter: brightness(0.2) saturate(0.3); box-shadow: none; }
+  16%, 30% { filter: none; box-shadow: 0 0 6px var(--gas, #ff4fd8), 0 0 16px var(--gas, #ff4fd8); border-color: color-mix(in srgb, var(--gas, #ff4fd8) 35%, #fff); }
+  41%, 47% { filter: brightness(0.45) saturate(0.5); box-shadow: 0 0 4px var(--gas, #ff4fd8); }
+  48%, 50% { filter: brightness(0.8); box-shadow: 0 0 6px var(--gas, #ff4fd8); }
+  59% { filter: brightness(0.3) saturate(0.3); box-shadow: none; border-color: #3a3c45; }
+  100% { filter: brightness(0.75) saturate(0.6); box-shadow: 0 0 8px color-mix(in srgb, var(--neon-bulb) 60%, transparent); border-color: var(--neon-bulb-core); }
+}
+
+.mns-neon .neon-trail.neon-board { border-color: var(--neon-edge); }
+@media (prefers-reduced-motion: reduce) {
+  .mns-neon .neon-tube.neon-off::after { animation: none; opacity: 0; }
+  .mns-neon .neon-trail .neon-logo { animation: none; }
+}
+
+/* The MNSfantasy wordmark: "fantasy" is a green tube, in the logo's own face. */
+.mns-neon .neon-tube.neon-keepfont { font-family: inherit; font-weight: inherit; line-height: inherit; }
+
+/* Reduced motion: the losing team sits in the warm bulb light, still. */
+@media (prefers-reduced-motion: reduce) {
+  .mns-neon .neon-tube.neon-off::after { opacity: 0.85; color: var(--neon-bulb-core); text-shadow: 0 0 2px var(--neon-bulb), 0 0 8px var(--neon-bulb); }
+}
+.mns-neon .neon-trail .neon-initials > span { color: var(--neon-bulb-core); text-shadow: 0 0 2px var(--neon-bulb), 0 0 8px var(--neon-bulb); }
+
+/* Matchup: your own box wears a lit frame in the gas of your standing —
+   green while you lead or it's even; behind, it fails like your score
+   and comes back as a warm bulb. */
+.mns-neon .neon-me.neon-trail.neon-board {
+  border-color: var(--neon-bulb-core);
+  box-shadow: 0 0 3px var(--neon-bulb), 0 0 12px color-mix(in srgb, var(--neon-bulb) 65%, transparent), inset 0 0 8px color-mix(in srgb, var(--neon-bulb) 40%, transparent);
+  animation: neon-frame-out 2.4s linear both;
+}
+@keyframes neon-frame-out {
+  0%, 6% { border-color: var(--neon-edge); box-shadow: none; }
+  16%, 30% { border-color: color-mix(in srgb, var(--neon-green) 45%, #fff); box-shadow: 0 0 3px var(--neon-green), 0 0 10px color-mix(in srgb, var(--neon-green) 70%, transparent); }
+  41%, 47% { border-color: var(--neon-edge); box-shadow: 0 0 2px var(--neon-green); }
+  48%, 50% { border-color: color-mix(in srgb, var(--neon-green) 45%, #fff); box-shadow: 0 0 6px var(--neon-green); }
+  59% { border-color: var(--neon-edge); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mns-neon .neon-me.neon-trail.neon-board { animation: none; } }
+
+/* ══ Daylight glass (Dec 5 2026, Sean chose it) ══════════════════════
+   The light theme: the same signs seen at noon. No dark boards, no
+   glow. The color lives in the glass, each tube casts a small shadow on
+   the wall, and an unlit tube is clear glass. <html>.neon-day is set by
+   neon.ts whenever the resolved theme is light. Dark mode is untouched. */
+.neon-day .mns-neon {
+  --day-clear: #b4bdb9;
+  /* Unlit glass as TEXT (the trailer's score) must still read: AA 4.5:1
+     on card and page. The pale --day-clear stays for borders only. */
+  --day-clear-ink: #646f6b;
+  --day-cast: 1px 2px 1px rgba(0, 0, 0, 0.2);
+  --day-cast-soft: 1px 2px 1px rgba(0, 0, 0, 0.13);
+  --neon-green: #00a35a;
+}
+/* Gas as text: every color measured AA (4.5:1+) on white card and the
+   #f2f5f6 page, so small signs like LEADING read too (Dec 5 2026). */
+.neon-day .mns-neon [data-gas='green'] { --gas: #007a42; }
+.neon-day .mns-neon [data-gas='amber'] { --gas: #a15f00; }
+.neon-day .mns-neon [data-gas='cyan'] { --gas: #007590; }
+.neon-day .mns-neon [data-gas='pink'] { --gas: #b81d85; }
+.neon-day .mns-neon [data-gas='red'] { --gas: #c0322a; }
+
+/* Boards are just the page's own cards again, in the light palette. */
+.neon-day .mns-neon .neon-board {
+  --color-foreground: inherit;
+  --color-card-foreground: inherit;
+  --color-muted-foreground: inherit;
+  --color-border: inherit;
+  --color-muted: inherit;
+  --color-accent: inherit;
+  --color-key: inherit;
+  --color-pick-win: inherit;
+  --color-pick-loss: inherit;
+  --color-pick-pending: inherit;
+  background: revert-layer;
+  border-color: var(--color-border);
+  box-shadow: none;
+}
+
+/* A tube: clear glass with a shadow; the colored copy on top flickers on. */
+.neon-day .mns-neon .neon-tube {
+  color: var(--day-clear-ink);
+  background: none;
+  -webkit-text-stroke: 0;
+  filter: none;
+  text-shadow: var(--day-cast-soft);
+}
+.neon-day .mns-neon .neon-tube::after {
+  color: var(--gas, #007a42);
+  text-shadow: 0 0 1px var(--gas, #007a42), var(--day-cast);
+}
+/* The trailer's tube sputters and goes out to clear glass. */
+.neon-day .mns-neon .neon-tube.neon-off::after { animation: neon-day-out 2.4s linear var(--neon-d, 0ms) both; }
+@keyframes neon-day-out {
+  0%, 6% { opacity: 0; }
+  6.5%, 10% { opacity: 0.8; }
+  10.5%, 16% { opacity: 0; }
+  16.5%, 30% { opacity: 1; }
+  31%, 34% { opacity: 0.35; }
+  35%, 40% { opacity: 0.9; }
+  41%, 47% { opacity: 0.15; }
+  48%, 50% { opacity: 0.6; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Bottom tabs: the page's own bar; the current tab and Ask are green glass. */
+.neon-day .mns-neon .mns-tabbar { background: var(--color-card); border-top: 2px solid var(--color-border-interactive); box-shadow: none; }
+.neon-day .mns-neon .mns-tab { color: var(--color-muted-foreground); }
+.neon-day .mns-neon .mns-tab__icon svg { color: currentColor; filter: none; }
+.neon-day .mns-neon .mns-tab--active { color: #007a42; text-shadow: var(--day-cast-soft); }
+.neon-day .mns-neon .mns-tab--active .mns-tab__icon svg { color: #00a35a; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.18)); }
+.neon-day .mns-neon .mns-tab--active::before { background: #00a35a; box-shadow: var(--day-cast-soft); }
+.neon-day .mns-neon .mns-tab-ask {
+  background: var(--color-card);
+  color: #007a42;
+  border: 3px solid #00a35a;
+  box-shadow: var(--day-cast);
+  text-shadow: none;
+}
+.neon-day .mns-neon .mns-tab-ask svg { filter: none; }
+
+/* Matchup rings: a green glass ring when lit, clear when the sign is off. */
+.neon-day .mns-neon .neon-logo {
+  border-color: var(--gas, #00a35a);
+  box-shadow: var(--day-cast-soft);
+  animation: none;
+  filter: none;
+}
+.neon-day .mns-neon .neon-initials > span {
+  background: var(--color-card, #fff);
+  color: var(--gas, #007a42);
+  text-shadow: var(--day-cast-soft);
+}
+.neon-day .mns-neon .neon-trail { box-shadow: revert-layer; }
+.neon-day .mns-neon .neon-trail .neon-logo { border-color: var(--day-clear); box-shadow: var(--day-cast-soft); animation: none; filter: none; }
+.neon-day .mns-neon .neon-trail .neon-initials > span { color: var(--color-muted-foreground); text-shadow: none; }
+
+/* Cap bars: a glass tube in the wall, each band colored glass with a highlight. */
+.neon-day .mns-neon .neon-bar {
+  overflow: hidden;
+  background: revert-layer;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+.neon-day .mns-neon .neon-seg { box-shadow: none; }
+.neon-day .mns-neon .neon-seg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0 25%, transparent 55%, rgba(0, 0, 0, 0.18));
+}
+
+/* Every green box: a green glass tube with a shadow, no spill. */
+.neon-day .mns-neon [class~='border-[var(--color-accent)]'],
+.neon-day .mns-neon [class~='border-[var(--color-accent)]/40'],
+.neon-day .mns-neon [class~='border-[var(--color-green-primary)]'],
+.neon-day .mns-neon [style*='border-color: var(--color-green-primary)']:not([class~='animate-spin']),
+.neon-day .mns-neon .mns-row--mine {
+  border-color: #00a35a;
+  box-shadow: 0 0 0 1px #00a35a, var(--day-cast-soft);
+  animation: neon-day-box 1.6s linear both;
+}
+.neon-day .mns-neon [class~='border-l-4'][class~='border-[var(--color-accent)]'],
+.neon-day .mns-neon .mns-card--hero,
+.neon-day .mns-neon .mns-banner {
+  border-left-color: #00a35a;
+  box-shadow: var(--day-cast-soft);
+  animation: none;
+}
+@keyframes neon-day-box {
+  0%, 10% { border-color: var(--day-clear); box-shadow: var(--day-cast-soft); }
+  11%, 15% { border-color: #00a35a; }
+  16%, 34% { border-color: var(--day-clear); box-shadow: var(--day-cast-soft); }
+  35%, 40% { border-color: #00a35a; }
+  41%, 52% { border-color: var(--day-clear); box-shadow: var(--day-cast-soft); }
+}
+/* Your box while behind: the frame goes out to clear glass with your score. */
+.neon-day .mns-neon .neon-me.neon-trail.neon-board {
+  border-color: var(--day-clear);
+  box-shadow: 0 0 0 1px var(--day-clear), var(--day-cast-soft);
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-day .mns-neon .neon-tube.neon-off::after { animation: none; opacity: 0; }
+  .neon-day .mns-neon [class~='border-[var(--color-accent)]'],
+  .neon-day .mns-neon [class~='border-[var(--color-accent)]/40'],
+  .neon-day .mns-neon [class~='border-[var(--color-green-primary)]'],
+  .neon-day .mns-neon [style*='border-color: var(--color-green-primary)']:not([class~='animate-spin']),
+  .neon-day .mns-neon .mns-row--mine { animation: none; }
+}
